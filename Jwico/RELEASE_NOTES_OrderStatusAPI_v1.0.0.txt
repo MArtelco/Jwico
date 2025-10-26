@@ -1,0 +1,99 @@
+Release Notes — Order Status API (Node.js + MSSQL)
+Version: v1.0.0
+Release date: 2025-10-26 12:23 UTC+03:00
+
+Overview
+- A lightweight Express service exposing GET /order/status to retrieve the latest order status by one of: ordID, venID, or mobileNumber.
+- Integrates with Microsoft SQL Server via the 'mssql' driver and returns a denormalized record containing order, vendor, address, status, and order type details.
+
+Breaking Changes
+- N/A (initial release).
+
+Features
+- Query by any ONE identifier: ordID (INT), venID (INT), or mobileNumber (VARCHAR).
+- Returns the latest status per order using OrderStatusLog MAX(ordlChangeDate).
+- Guards against empty queries (requires at least one identifier).
+- Uses parameterized queries to prevent SQL injection.
+
+Configuration
+- Current code uses inline config:
+  user: 'Artelco'
+  password: '***redacted***'
+  server: '192.0.0.98'
+  database: 'inSight_JWI_TEST'
+- RECOMMENDED: move credentials to environment variables (.env) and avoid committing secrets.
+  Example .env:
+    DB_USER=Artelco
+    DB_PASSWORD=REPLACE_ME
+    DB_SERVER=192.0.0.98
+    DB_DATABASE=inSight_JWI_TEST
+    DB_ENCRYPT=false
+    DB_ARITH_ABORT=true
+    PORT=3000
+
+Endpoint
+GET /order/status
+Query params (one required):
+- ordID: integer
+- venID: integer (Vendor ID)
+- mobileNumber: string (Address.addPhone)
+
+Response (200 OK): JSON array of rows with fields:
+- ordID, ordInfoField3, ordlChangeDate
+- venID, venCompanyName, addPhone
+- otpID, otpCode, otpDescription
+- sttID, sttName, sttDescription
+- ordSchedShipDate (YYYY-MM-DD), ordCustRequestDate (YYYY-MM-DD)
+
+Error responses:
+- 400: if no identifier provided.
+- 404: if no orders found.
+- 500: on SQL/query failure.
+
+Sample Requests
+- By ordID:
+  curl "http://localhost:3000/order/status?ordID=12345"
+- By venID:
+  curl "http://localhost:3000/order/status?venID=2001"
+- By mobileNumber:
+  curl "http://localhost:3000/order/status?mobileNumber=079XXXXXXX"
+
+SQL Assumptions
+- Tables: Orders, VendorCustomer, OrderTypes, Address, Status, OrderStatusLog.
+- Latest status = row in OrderStatusLog with MAX(ordlChangeDate) per ordID.
+- Address is joined by venID (ensure correct cardinality: if multiple addresses per vendor, results may duplicate without DISTINCT).
+
+Deployment
+1) Install deps: npm install express mssql
+2) (Recommended) Add dotenv and read config from env.
+3) Run: node app.js (or: PORT=3000 node app.js)
+4) Health check: access GET /order/status with a valid identifier.
+
+Security & Hardening
+- Do NOT commit real credentials.
+- Limit DB user permissions to read-only on referenced tables.
+- Consider enabling TLS to DB server when available (options.encrypt=true on supported servers).
+- Add request logging and rate limiting if exposed publicly.
+
+Performance Notes
+- Ensure supporting indexes exist:
+  - OrderStatusLog(ordID, ordlChangeDate DESC)
+  - Orders(ordID, venID, sttID, otpID)
+  - VendorCustomer(venID)
+  - Address(venID, addPhone)
+  - Status(sttID)
+  - OrderTypes(otpID)
+- Keep the pool (ConnectionPool) process-wide as implemented.
+
+Known Limitations
+- Only one identifier is used per request (if more than one is provided, the first matching branch runs).
+- No pagination; result is DISTINCT set of latest rows.
+- Dates returned as VARCHAR (YYYY-MM-DD) for consistency.
+
+Changelog
+- v1.0.0 — Initial release of /order/status service.
+
+Contact/Ownership
+- Service owner: (fill in)
+- Repository/CI: (fill in)
+

@@ -1,0 +1,110 @@
+select *
+   from VendorCustomer
+   where venID = 41991
+
+   select * 
+   from Address
+   where venID = 41991
+
+    select *
+   from Orders
+   where venID = 41991
+
+       select *
+   from OrderTypes
+   where otpID = 25
+
+      select *
+   from OrderStatusLog
+   where ordID = 87276
+
+         select *
+   from dbo.Status
+   where sttID = 231
+
+------------------------------------------------------------------
+
+SELECT 
+    o.ordID, o.ordInfoField3, osl.ordlChangeDate,
+    v.venID, v.venCompanyName,
+    a.addPhone,
+    ot.otpID, ot.otpCode, ot.otpDescription,
+    s.sttID, s.sttName, s.sttDescription
+FROM Orders o
+JOIN VendorCustomer v ON o.venID = v.venID
+JOIN Address a ON o.venID = a.venID
+JOIN OrderTypes ot ON o.otpID = ot.otpID
+JOIN Status s ON o.sttID = s.sttID
+JOIN (
+    SELECT ordID, MAX(ordlChangeDate) as LatestChange
+    FROM OrderStatusLog
+    GROUP BY ordID
+) latest_osl ON o.ordID = latest_osl.ordID
+JOIN OrderStatusLog osl ON osl.ordID = latest_osl.ordID AND osl.ordlChangeDate = latest_osl.LatestChange
+WHERE a.addPhone = '0790330310';
+
+
+
+-------------------------------------------------------------------------
+
+SELECT 
+    o.ordID, o.ordInfoField3, osl.ordlChangeDate,
+    v.venID, v.venCompanyName,
+    a.addPhone,
+    ot.otpID, ot.otpCode, ot.otpDescription,
+    s.sttID, s.sttName, s.sttDescription
+FROM Orders o
+JOIN VendorCustomer v ON o.venID = v.venID
+JOIN Address a ON o.venID = a.venID
+JOIN OrderTypes ot ON o.otpID = ot.otpID
+JOIN Status s ON o.sttID = s.sttID
+JOIN (
+    SELECT ordID, MAX(ordlChangeDate) as LatestChange
+    FROM OrderStatusLog
+    GROUP BY ordID
+) latest_osl ON o.ordID = latest_osl.ordID
+JOIN OrderStatusLog osl ON osl.ordID = latest_osl.ordID AND osl.ordlChangeDate = latest_osl.LatestChange
+WHERE o.venID = '41991';
+
+
+---------------------------------------------------------------------------
+
+SELECT 
+    o.ordID, o.ordInfoField3, 
+    osl.ordlChangeDate,
+    v.venID, v.venCompanyName,
+    a.addPhone,
+    ot.otpID, ot.otpCode, ot.otpDescription,
+    s.sttID, s.sttName, s.sttDescription
+FROM Orders o
+JOIN VendorCustomer v ON o.venID = v.venID
+JOIN Address a ON o.venID = a.venID
+JOIN OrderTypes ot ON o.otpID = ot.otpID
+JOIN Status s ON o.sttID = s.sttID
+JOIN (
+    SELECT ordID, MAX(ordlChangeDate) as LatestChange
+    FROM OrderStatusLog
+    GROUP BY ordID
+) latest_osl ON o.ordID = latest_osl.ordID
+JOIN OrderStatusLog osl ON osl.ordID = latest_osl.ordID AND osl.ordlChangeDate = latest_osl.LatestChange
+WHERE o.ordID = '87276';  -- Replace '87276' with your variable or parameter
+
+
+----------------------------------------
+
+[
+    {
+        "ordID": 87276,
+        "ordInfoField3": null,
+        "ordlChangeDate": "2020-06-14T12:56:29.033Z",
+        "venID": 41991,
+        "venCompanyName": "السيدة علا ابو رمح :",
+      	"addPhone": "0790330310",
+        "otpID": 9,
+        "otpCode": "KSHSL",
+        "otpDescription": "Kitchen Showroom Sales",
+        "sttID": 232,
+        "sttName": "Design Ready",
+        "sttDescription": "Design Ready"
+    }
+]
